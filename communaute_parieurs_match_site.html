@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Communauté des Parieurs | Match Centre</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#172238;--gold:#d7b45a;--text:#f4f6fb;--muted:#9aa8bd;--line:#29364d;--green:#39c58a;--red:#ef7373}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1426,#070b13 60%);color:var(--text);font-family:Arial, sans-serif}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid var(--line);background:#0b1322}
+.brand{color:var(--gold);font-weight:900;letter-spacing:1.4px;font-size:clamp(20px,4vw,30px)}header p{color:var(--muted);margin:8px 0 0;font-size:13px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}
+button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:700}
+button.primary{background:var(--gold);color:#17130a;border-color:var(--gold)}button:hover{filter:brightness(1.1)}
+main{width:min(100% - 28px,900px);margin:12px auto 50px}
+h1{font-size:24px;margin:18px 0 6px}h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0003}
+.matchtop{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;color:var(--gold);border:1px solid #786331;padding:5px 8px;border-radius:20px}
+.teams{font-size:18px;font-weight:800;margin:17px 0 8px}.vs{color:var(--gold);font-size:12px;padding:0 7px}
+.meta{font-size:12px;color:var(--muted);line-height:1.7}
+.prediction{margin-top:13px;padding:12px;background:#0b1423;border-radius:9px;border:1px dashed #46536b}
+.lock{color:var(--gold);font-weight:800}.result{color:var(--green);font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:#0a1220;color:var(--text);font:inherit}
+textarea{min-height:65px;resize:vertical}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5}
+.status{font-size:11px;font-weight:800}.pending{color:var(--gold)}.won{color:var(--green)}.lost{color:var(--red)}
+.adminrow{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.small{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px;border-top:1px solid var(--line)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.teams{font-size:16px}main{width:min(100% - 20px,900px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">🏆 COMMUNAUTÉ DES PARIEURS</div>
+ <p>SELECTED MATCHES • VIP CORRECT SCORES • MATCH RESULTS</p>
+</header>
+<nav>
+ <button class="primary" onclick="showPage('public')">Client page</button>
+ <button onclick="showPage('admin')">Admin dashboard</button>
+</nav>
+<main>
+<section id="publicPage">
+ <h1>Selected matches</h1>
+ <p class="sub">Découvrez les sélections publiées. Les scores exacts sont réservés aux membres VIP.</p>
+ <div id="publicMatches"></div>
+</section>
+<section id="adminPage" class="hidden">
+ <div id="loginPanel" class="card">
+  <h2>Private admin access</h2>
+  <p class="notice">Prototype access PIN: <b>2468</b>. This PIN is only for testing and is not secure for a live website.</p>
+  <label>Admin PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Enter admin PIN">
+  <div class="form-actions"><button class="primary" onclick="login()">Unlock dashboard</button></div>
+  <p id="loginError" class="small"></p>
+ </div>
+ <div id="dashboard" class="hidden">
+  <div class="card">
+   <h2 id="formTitle">Add a selected match</h2>
+   <input id="editId" type="hidden">
+   <div class="grid">
+    <div><label>Home team</label><input id="home" placeholder="e.g. Team A"></div>
+    <div><label>Away team</label><input id="away" placeholder="e.g. Team B"></div>
+    <div><label>Competition</label><input id="competition" placeholder="League / competition"></div>
+    <div><label>Kickoff date & time</label><input id="kickoff" type="datetime-local"></div>
+    <div><label>Public selection</label><input id="selection" placeholder="e.g. Match winner / Over 2.5"></div>
+    <div><label>VIP correct score</label><input id="score" placeholder="e.g. 2-1"></div>
+    <div><label>VIP visibility</label><select id="vip"><option value="locked">Locked for VIP</option><option value="public">Show publicly</option></select></div>
+    <div><label>Match status</label><select id="status"><option value="Selected">Selected</option><option value="Live">Live</option><option value="Finished">Finished</option></select></div>
+    <div><label>Actual final score (update after match)</label><input id="actual" placeholder="e.g. 2-1"></div>
+    <div><label>Result status</label><select id="outcome"><option value="Pending">Pending</option><option value="Won">Won</option><option value="Lost">Lost</option><option value="Void">Void</option></select></div>
+   </div>
+   <label>Additional note (optional)</label><textarea id="note" placeholder="Add a short note for clients"></textarea>
+   <div class="form-actions"><button class="primary" onclick="saveMatch()">Save match</button><button onclick="resetForm()">Clear form</button><button onclick="logout()">Lock dashboard</button></div>
+   <p class="notice">Keep the original selection and VIP score unchanged after publishing. Enter the actual final score and outcome in their separate fields after the match.</p>
+  </div>
+  <h2>Manage published matches</h2><div id="adminMatches"></div>
+ </div>
+</section>
+</main>
+<footer>© Communauté des Parieurs • Predictions are not guaranteed. Please bet responsibly.</footer>
+<script>
+const KEY='cdp_match_demo_v1';
+let matches=[];
+try{matches=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){matches=[]}
+function persist(){localStorage.setItem(KEY,JSON.stringify(matches));render()}
+function showPage(p){document.getElementById('publicPage').classList.toggle('hidden',p!=='public');document.getElementById('adminPage').classList.toggle('hidden',p!=='admin')}
+function login(){if(document.getElementById('pin').value==='2468'){document.getElementById('loginPanel').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');render()}else{document.getElementById('loginError').textContent='Incorrect PIN. Try the demo PIN shown above.'}}
+function logout(){document.getElementById('dashboard').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('pin').value=''}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateText(v){if(!v)return 'Kickoff not set';let d=new Date(v);return isNaN(d)?esc(v):d.toLocaleString()}
+function publicCard(m){let vip=m.vip==='public'?`<b>${esc(m.score||'Not added')}</b>`:`<span class="lock">🔒 VIP CORRECT SCORE — VIP access only</span>`;return `<article class="card"><div class="matchtop"><span class="tag">${esc(m.competition||'Football')}</span><span class="status ${m.outcome==='Won'?'won':m.outcome==='Lost'?'lost':'pending'}">${esc(m.status)} • ${esc(m.outcome)}</span></div><div class="teams">${esc(m.home)} <span class="vs">VS</span> ${esc(m.away)}</div><div class="meta">🕒 ${dateText(m.kickoff)}</div><div class="prediction"><div><span class="small">PUBLIC SELECTION</span><br><b>${esc(m.selection||'Selection pending')}</b></div><div style="margin-top:10px"><span class="small">CORRECT SCORE</span><br>${vip}</div>${m.actual?`<div style="margin-top:10px"><span class="small">ACTUAL FINAL SCORE</span><br><span class="result">${esc(m.actual)}</span></div>`:''}</div>${m.note?`<p class="meta">${esc(m.note)}</p>`:''}</article>`}
+function render(){let pub=document.getElementById('publicMatches');pub.innerHTML=matches.length?matches.slice().reverse().map(publicCard).join(''):'<div class="card notice">No matches have been published yet. Please check back later.</div>';let adm=document.getElementById('adminMatches');if(adm)adm.innerHTML=matches.length?matches.slice().reverse().map(m=>`<div class="card"><div class="adminrow"><b>${esc(m.home)} vs ${esc(m.away)}</b><span class="small">${esc(m.status)} / ${esc(m.outcome)}</span></div><p class="meta">Selection: ${esc(m.selection)} • VIP score: ${esc(m.score||'—')} • Actual: ${esc(m.actual||'—')}</p><div class="form-actions"><button onclick="editMatch('${m.id}')">Edit details</button><button onclick="deleteMatch('${m.id}')">Delete</button></div><p class="small">Created: ${esc(m.createdAt||'Not recorded')} ${m.updatedAt?' • Last updated: '+esc(m.updatedAt):''}</p></div>`).join(''):'<p class="notice">No matches added yet.</p>'}
+function val(id){return document.getElementById(id).value.trim()}
+function saveMatch(){let home=val('home'),away=val('away');if(!home||!away){alert('Please enter both team names.');return}let id=val('editId'),old=matches.find(x=>x.id===id);let item={id:id||String(Date.now()),home,away,competition:val('competition'),kickoff:val('kickoff'),selection:val('selection'),score:old && (old.status==='Finished' || old.outcome!=='Pending') ? old.score : val('score'),vip:val('vip'),status:val('status'),actual:val('actual'),outcome:val('outcome'),note:val('note'),createdAt:old?old.createdAt:new Date().toLocaleString(),updatedAt:new Date().toLocaleString()};if(old){/* Lock the VIP prediction once the match is finished or graded. */Object.assign(old,item)}else matches.push(item);persist();resetForm();alert('Match saved.')}
+function editMatch(id){let m=matches.find(x=>x.id===id);if(!m)return;document.getElementById('editId').value=m.id;['home','away','competition','kickoff','selection','vip','status','actual','outcome','note'].forEach(k=>document.getElementById(k).value=m[k]||'');document.getElementById('score').value=m.score||'';document.getElementById('formTitle').textContent='Edit match / update actual result';window.scrollTo({top:0,behavior:'smooth'})}
+function deleteMatch(id){if(confirm('Delete this match?')){matches=matches.filter(x=>x.id!==id);persist()}}
+function resetForm(){['editId','home','away','competition','kickoff','selection','score','actual','note'].forEach(k=>document.getElementById(k).value='');document.getElementById('vip').value='locked';document.getElementById('status').value='Selected';document.getElementById('outcome').value='Pending';document.getElementById('formTitle').textContent='Add a selected match'}
+render();
+</script>
+</body></html>
